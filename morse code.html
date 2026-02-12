@@ -1,0 +1,460 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Morse Code Translator</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom range slider styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #3b82f6;
+            margin-top: -6px;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #334155;
+            border-radius: 2px;
+        }
+        
+        /* Smooth scrolling for modal */
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans min-h-screen selection:bg-blue-500 selection:text-white">
+
+    <div class="max-w-4xl mx-auto p-4 md:p-8 space-y-6">
+        
+        <!-- Header -->
+        <header class="flex flex-col md:flex-row items-center justify-between gap-4 border-b border-slate-800 pb-6">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center shadow-lg shadow-blue-500/20">
+                    <span class="text-xl font-bold tracking-wider text-white">.-</span>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-white tracking-tight">Morse Translator</h1>
+                    <p class="text-slate-400 text-sm">Text to Morse & Morse to Text</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <button onclick="toggleModal(true)" class="flex items-center gap-2 text-sm text-slate-400 hover:text-blue-400 transition-colors">
+                    <!-- Info Icon -->
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+                    <span>Alphabet</span>
+                </button>
+                <div class="h-4 w-px bg-slate-700"></div>
+                <div class="flex items-center gap-2 bg-slate-800 rounded-full px-3 py-1">
+                    <span class="text-xs font-medium text-slate-400">WPM</span>
+                    <input type="range" id="wpmSlider" min="5" max="40" value="20" class="w-20">
+                    <span id="wpmDisplay" class="text-xs w-5 text-right font-mono text-blue-400">20</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Interface -->
+        <div class="grid grid-cols-1 gap-6">
+            
+            <!-- Text Input Section -->
+            <div class="group relative">
+                <div class="absolute -inset-0.5 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-2xl opacity-20 group-focus-within:opacity-100 transition duration-500 blur"></div>
+                <div class="relative bg-slate-900 rounded-xl border border-slate-700 shadow-2xl overflow-hidden flex flex-col h-64">
+                    <div class="bg-slate-800/50 px-4 py-3 flex items-center justify-between border-b border-slate-700/50">
+                        <span class="text-xs font-bold text-blue-400 uppercase tracking-wider">English Text</span>
+                        <div class="flex gap-2">
+                            <button onclick="copyToClipboard('textInput')" class="p-1.5 hover:bg-slate-700 rounded-md text-slate-400 hover:text-white transition-colors" title="Copy Text">
+                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                            </button>
+                            <button onclick="clearAll()" class="p-1.5 hover:bg-slate-700 rounded-md text-slate-400 hover:text-white transition-colors" title="Clear All">
+                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <textarea id="textInput" placeholder="Type your message here..." class="flex-1 w-full bg-transparent p-4 text-lg md:text-xl text-slate-200 placeholder-slate-600 resize-none focus:outline-none font-medium leading-relaxed" spellcheck="false"></textarea>
+                </div>
+            </div>
+
+            <!-- Connector Icon -->
+            <div class="flex justify-center -my-3 relative z-10">
+                <div class="bg-slate-800 border border-slate-700 rounded-full p-2 text-slate-400 shadow-xl">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Morse Output Section -->
+            <div class="group relative">
+                <div class="absolute -inset-0.5 bg-gradient-to-r from-amber-500 to-orange-500 rounded-2xl opacity-20 group-focus-within:opacity-100 transition duration-500 blur"></div>
+                <div class="relative bg-slate-900 rounded-xl border border-slate-700 shadow-2xl overflow-hidden flex flex-col h-64">
+                    <div class="bg-slate-800/50 px-4 py-3 flex items-center justify-between border-b border-slate-700/50">
+                        <span class="text-xs font-bold text-amber-500 uppercase tracking-wider">Morse Code</span>
+                        <div class="flex gap-2">
+                            <button id="playBtn" onclick="togglePlay()" class="flex items-center gap-2 px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wider transition-all bg-slate-700 hover:bg-slate-600 text-slate-300">
+                                <span id="playIcon">
+                                    <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                                </span>
+                                <span id="stopIcon" class="hidden">
+                                    <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect></svg>
+                                </span>
+                                <span id="playText">Play Audio</span>
+                            </button>
+                            <button onclick="copyToClipboard('morseInput')" class="p-1.5 hover:bg-slate-700 rounded-md text-slate-400 hover:text-white transition-colors" title="Copy Morse">
+                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <textarea id="morseInput" placeholder=".- ... -.. ..-.   (Use . - / and spaces)" class="flex-1 w-full bg-transparent p-4 text-2xl md:text-3xl text-amber-500 placeholder-slate-600/50 resize-none focus:outline-none font-mono tracking-widest leading-loose" spellcheck="false"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Instructions -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-400">
+            <div class="bg-slate-800/30 rounded-lg p-4 border border-slate-800">
+                <h3 class="text-slate-200 font-semibold mb-2 flex items-center gap-2">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+                    How to use
+                </h3>
+                <ul class="space-y-1 list-disc list-inside opacity-80">
+                    <li>Type in the top box to translate to Morse.</li>
+                    <li>Type dots <code class="bg-slate-800 px-1 rounded text-amber-500">.</code> and dashes <code class="bg-slate-800 px-1 rounded text-amber-500">-</code> in the bottom box.</li>
+                    <li>Use <code class="bg-slate-800 px-1 rounded text-amber-500">/</code> to separate words in Morse.</li>
+                </ul>
+            </div>
+            <div class="bg-slate-800/30 rounded-lg p-4 border border-slate-800">
+                <h3 class="text-slate-200 font-semibold mb-2 flex items-center gap-2">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                    Audio Controls
+                </h3>
+                <p class="opacity-80 mb-2">Adjust the WPM (Words Per Minute) slider in the top right to speed up or slow down playback.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cheat Sheet Modal -->
+    <div id="cheatSheetModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden">
+        <div class="bg-slate-900 border border-slate-700 rounded-xl shadow-2xl w-full max-w-2xl max-h-[80vh] flex flex-col animate-fade-in-up">
+            <div class="flex items-center justify-between p-4 border-b border-slate-800">
+                <h2 class="text-lg font-bold text-white">International Morse Code</h2>
+                <button onclick="toggleModal(false)" class="text-slate-400 hover:text-white">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            <div class="overflow-y-auto p-6 scrollbar-hide">
+                <div id="dictionaryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                    <!-- Dictionary items injected by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- Data & State ---
+        const MORSE_CODE_MAP = {
+            'A': '.-', 'B': '-...', 'C': '-.-.', 'D': '-..', 'E': '.', 'F': '..-.',
+            'G': '--.', 'H': '....', 'I': '..', 'J': '.---', 'K': '-.-', 'L': '.-..',
+            'M': '--', 'N': '-.', 'O': '---', 'P': '.--.', 'Q': '--.-', 'R': '.-.',
+            'S': '...', 'T': '-', 'U': '..-', 'V': '...-', 'W': '.--', 'X': '-..-',
+            'Y': '-.--', 'Z': '--..',
+            '1': '.----', '2': '..---', '3': '...--', '4': '....-', '5': '.....',
+            '6': '-....', '7': '--...', '8': '---..', '9': '----.', '0': '-----',
+            ' ': '/', 
+            '.': '.-.-.-', ',': '--..--', '?': '..--..', "'": '.----.', '!': '-.-.--',
+            '/': '-..-.', '(': '-.--.', ')': '-.--.-', '&': '.-...', ':': '---...',
+            ';': '-.-.-.', '=': '-...-', '+': '.-.-.', '-': '-....-', '_': '..--.-',
+            '"': '.-..-.', '$': '...-..-', '@': '.--.-.'
+        };
+
+        const REVERSE_MORSE_MAP = Object.entries(MORSE_CODE_MAP).reduce((acc, [char, code]) => {
+            acc[code] = char;
+            return acc;
+        }, {});
+
+        // State
+        let wpm = 20;
+        let frequency = 600;
+        let isPlaying = false;
+        let audioCtx = null;
+        let oscillator = null;
+        let gainNode = null;
+        let masterTimeout = null; // Used to stop the UI when audio finishes
+
+        // DOM Elements
+        const textInput = document.getElementById('textInput');
+        const morseInput = document.getElementById('morseInput');
+        const wpmSlider = document.getElementById('wpmSlider');
+        const wpmDisplay = document.getElementById('wpmDisplay');
+        const playBtn = document.getElementById('playBtn');
+        const playIcon = document.getElementById('playIcon');
+        const stopIcon = document.getElementById('stopIcon');
+        const playText = document.getElementById('playText');
+        const modal = document.getElementById('cheatSheetModal');
+        const dictionaryGrid = document.getElementById('dictionaryGrid');
+
+        // --- Initialization ---
+
+        // Populate Modal
+        Object.entries(MORSE_CODE_MAP).forEach(([char, code]) => {
+            if (char === ' ') return;
+            const div = document.createElement('div');
+            div.className = "flex justify-between items-center bg-slate-800/50 p-2 rounded border border-slate-800";
+            div.innerHTML = `<span class="font-bold text-blue-400 w-6">${char}</span><span class="font-mono text-amber-500 tracking-widest">${code}</span>`;
+            dictionaryGrid.appendChild(div);
+        });
+
+        // Event Listeners
+        textInput.addEventListener('input', (e) => {
+            stopAudio();
+            const val = e.target.value;
+            morseInput.value = translateToMorse(val);
+        });
+
+        morseInput.addEventListener('input', (e) => {
+            stopAudio();
+            const val = e.target.value;
+            // Filter valid chars only
+            if (/^[.\- /]*$/.test(val)) {
+                textInput.value = translateToText(val);
+            } else {
+                // If invalid char, revert (simple regex filter)
+                e.target.value = val.replace(/[^.\- /]/g, '');
+            }
+        });
+
+        wpmSlider.addEventListener('input', (e) => {
+            wpm = parseInt(e.target.value);
+            wpmDisplay.textContent = wpm;
+            // If playing, we don't dynamically update speed mid-stream for simplicity, 
+            // but we stop audio to prevent sync issues.
+            if(isPlaying) stopAudio(); 
+        });
+
+        // --- Logic Functions ---
+
+        function translateToMorse(text) {
+            return text
+                .toUpperCase()
+                .split('')
+                .map(char => MORSE_CODE_MAP[char] || (char === ' ' ? '/' : ''))
+                .join(' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function translateToText(morse) {
+            return morse
+                .split('/')
+                .map(word => 
+                    word
+                        .trim()
+                        .split(' ')
+                        .map(code => REVERSE_MORSE_MAP[code] || '')
+                        .join('')
+                )
+                .join(' ')
+                .trim();
+        }
+
+        function clearAll() {
+            stopAudio();
+            textInput.value = '';
+            morseInput.value = '';
+        }
+
+        function toggleModal(show) {
+            if (show) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function copyToClipboard(elementId) {
+            const el = document.getElementById(elementId);
+            el.select();
+            el.setSelectionRange(0, 99999); // For mobile
+
+            try {
+                // Try modern API first (might fail in iframe)
+                navigator.clipboard.writeText(el.value).catch(() => {
+                    // Fallback
+                    document.execCommand('copy');
+                });
+            } catch (err) {
+                document.execCommand('copy');
+            }
+            
+            // Visual feedback could be added here
+        }
+
+        // --- Audio Engine ---
+
+        function togglePlay() {
+            if (isPlaying) {
+                stopAudio();
+            } else {
+                playMorse();
+            }
+        }
+
+        function updatePlayButtonUI(playing) {
+            if (playing) {
+                playIcon.classList.add('hidden');
+                stopIcon.classList.remove('hidden');
+                playText.textContent = "Stop";
+                playBtn.classList.remove('bg-slate-700', 'text-slate-300');
+                playBtn.classList.add('bg-amber-500/20', 'text-amber-500', 'ring-1', 'ring-amber-500/50');
+            } else {
+                playIcon.classList.remove('hidden');
+                stopIcon.classList.add('hidden');
+                playText.textContent = "Play Audio";
+                playBtn.classList.add('bg-slate-700', 'text-slate-300');
+                playBtn.classList.remove('bg-amber-500/20', 'text-amber-500', 'ring-1', 'ring-amber-500/50');
+            }
+        }
+
+        function stopAudio() {
+            if (oscillator) {
+                try {
+                    oscillator.stop();
+                    oscillator.disconnect();
+                } catch(e) {}
+                oscillator = null;
+            }
+            
+            if (gainNode) {
+                gainNode.disconnect();
+                gainNode = null;
+            }
+
+            if (masterTimeout) {
+                clearTimeout(masterTimeout);
+                masterTimeout = null;
+            }
+
+            // Suspend context to save resources
+            if (audioCtx && audioCtx.state === 'running') {
+                audioCtx.suspend();
+            }
+
+            isPlaying = false;
+            updatePlayButtonUI(false);
+        }
+
+        async function playMorse() {
+            const code = morseInput.value;
+            if (!code.trim()) return;
+
+            isPlaying = true;
+            updatePlayButtonUI(true);
+
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                await audioCtx.resume();
+            }
+
+            const now = audioCtx.currentTime;
+            
+            // Paris Standard Timing
+            // WPM = 20. Dot = 1.2 / 20 = 0.06s (60ms)
+            const dotDuration = 1.2 / wpm;
+            let startTime = now + 0.1; // Small buffer
+
+            oscillator = audioCtx.createOscillator();
+            gainNode = audioCtx.createGain();
+
+            oscillator.type = 'sine';
+            oscillator.frequency.value = frequency;
+            
+            // Start silent
+            gainNode.gain.value = 0;
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.start(startTime);
+
+            const symbols = code.split('');
+            
+            symbols.forEach(symbol => {
+                switch(symbol) {
+                    case '.':
+                        gainNode.gain.setValueAtTime(1, startTime);
+                        startTime += dotDuration;
+                        gainNode.gain.setValueAtTime(0, startTime);
+                        startTime += dotDuration; // Inter-element gap
+                        break;
+                    case '-':
+                        gainNode.gain.setValueAtTime(1, startTime);
+                        startTime += dotDuration * 3;
+                        gainNode.gain.setValueAtTime(0, startTime);
+                        startTime += dotDuration; // Inter-element gap
+                        break;
+                    case ' ':
+                        // If we just finished a symbol, we added 1 dot gap. 
+                        // Char gap is 3 dots total, so add 2 more.
+                        startTime += dotDuration * 2;
+                        break;
+                    case '/':
+                        // Word gap is 7 dots. Already added 1, add 6.
+                        startTime += dotDuration * 6;
+                        break;
+                }
+            });
+
+            // Stop logic
+            const totalDuration = (startTime - now) * 1000;
+            
+            // Safely stop oscillator slightly after last note
+            oscillator.stop(startTime + 0.1);
+
+            masterTimeout = setTimeout(() => {
+                stopAudio();
+            }, totalDuration + 100);
+        }
+
+        // Close modal on outside click
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                toggleModal(false);
+            }
+        });
+    </script>
+</body>
+</html>
+
